@@ -1,0 +1,23 @@
+name: metal-lbm
+on: [push, workflow_dispatch]
+jobs:
+  lbm:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      ORHEO_THREADS: 3
+      ORHEO_VERBOSE: 1
+    steps:
+      - uses: actions/checkout@v4
+      - name: build
+        run: clang++ -std=c++20 -O3 -fobjc-arc lbm/metal_lbm_proto.mm -framework Metal -framework Foundation -o metal_lbm_proto
+      - run: ./metal_lbm_proto info
+      - run: ./metal_lbm_proto tgv
+      - run: ./metal_lbm_proto pois
+      - run: ./metal_lbm_proto cavity 32 5000
+      - run: ./metal_lbm_proto perf 96 200
+      - run: ./metal_lbm_proto split 96 50
