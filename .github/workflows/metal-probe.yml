@@ -1,0 +1,20 @@
+name: metal-probe
+on: [push, workflow_dispatch]
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: machine
+        run: |
+          sw_vers; uname -m; sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+          system_profiler SPDisplaysDataType || true
+      - name: build
+        run: clang++ -std=c++17 -O2 -fobjc-arc metal_probe.mm -framework Metal -framework Foundation -o metal_probe
+      - name: probe
+        run: ./metal_probe
